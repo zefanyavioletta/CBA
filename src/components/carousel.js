@@ -3,16 +3,13 @@ import './carousel.css';
 export function initCarousel(section) {
   if (!section) return;
 
-  const pin = section.querySelector('.carousel__pin');
-  const track = section.querySelector('.carousel__track');
+  const pin = section.querySelector('.carousel_pin');
+  const track = section.querySelector('.carousel_track');
   let travel = 0;
 
   function measure() {
-    // jarak geser sampai kartu terakhir kelihatan penuh
     travel = Math.max(track.offsetWidth - window.innerWidth, 0);
 
-    // tinggi area scroll = tinggi layar + jarak geser
-    // jadi 1px scroll = 1px kartu bergeser, dan halaman baru lanjut setelah kartu habis
     pin.style.height = window.innerHeight + travel + 'px';
   }
 

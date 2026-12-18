@@ -1,49 +1,27 @@
 .hero {
-  /* Atur tampilan di sini, tidak perlu sentuh JS */
-  --hero-distance: 120svh;       /* panjang scroll efek */
-  --hero-radius: 14px;           /* radius kartu di posisi akhir */
-  --hero-final-scale: 0.46;      /* ukuran akhir kartu (0-1) */
-  --hero-title-from: 1.1;        /* skala awal judul */
+  --hero-distance: 120svh;
+  --hero-radius: 14px;
+  --hero-final-scale: 0.46;
+  --hero-title-from: 1.1;
   --hero-title-size: min(14vw, 200px);
 
   position: relative;
 }
 
-/* ---------- Default (tanpa JS / reduced motion): statis ---------- */
-.hero__sticky {
+.hero_sticky {
   display: flex;
-  flex-direction: column-reverse; /* kartu di atas, judul di bawah */
+  flex-direction: column-reverse;
 }
 
-.hero__card {
+.hero_card {
   position: relative;
   height: 100svh;
   overflow: hidden;
   background: linear-gradient(135deg, #2b302e 0%, #111413 100%);
 }
 
-.hero__title {
-  display: flex;
-  flex-direction: column;
-  width: var(--container);
-  margin: 0 auto;
-  padding: clamp(40px, 8vh, 90px) 0;
-  font-size: var(--hero-title-size);
-  font-weight: 200;
-  line-height: 1;
-  letter-spacing: -0.04em;
-}
 
-.hero__line {
-  display: block;
-  white-space: nowrap;
-}
-
-.hero__line:nth-child(2) {
-  align-self: flex-end;
-}
-
-.hero__video {
+.hero_video {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -51,7 +29,7 @@
   object-fit: cover;
 }
 
-.hero__placeholder {
+.hero_placeholder {
   position: absolute;
   inset: 0;
   display: grid;
@@ -63,16 +41,15 @@
   color: rgba(246, 245, 243, 0.4);
 }
 
-.hero.has-video .hero__placeholder {
+.hero.has-video .hero_placeholder {
   display: none;
 }
 
-/* ---------- Mode animasi (class is-animated ditambah oleh JS) ---------- */
 .hero.is-animated {
   height: calc(100svh + var(--hero-distance));
 }
 
-.hero.is-animated .hero__sticky {
+.hero.is-animated .hero_sticky {
   position: sticky;
   top: 0;
   display: block;
@@ -80,7 +57,7 @@
   overflow: hidden;
 }
 
-.hero.is-animated .hero__title {
+.hero.is-animated .hero_title {
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -92,20 +69,19 @@
   transform: scale(var(--title-scale, var(--hero-title-from)));
 }
 
-.hero.is-animated .hero__card {
+.hero.is-animated .hero_card {
   position: absolute;
   inset: 0;
   z-index: 1;
   height: auto;
   transform: scale(var(--card-scale, 1));
-  /* radius dikompensasi skala supaya terlihat konstan di layar */
   clip-path: inset(
     0 round calc(var(--hero-radius) * var(--progress, 0) / var(--card-scale, 1))
   );
   will-change: transform;
 }
 
-/* ---------- Mobile ---------- */
+/*MOBILE*/
 @media (max-width: 760px) {
   .hero {
     --hero-distance: 90svh;

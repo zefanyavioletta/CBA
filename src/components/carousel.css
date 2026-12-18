@@ -1,16 +1,14 @@
-/* warna sama dengan sel gelap di honeycomb, supaya sambungannya mulus */
 .carousel {
   background: #141414;
-  /* jangan kasih overflow: hidden di sini, itu bikin sticky mati */
 }
 
-.carousel__head {
+.carousel_head {
   width: var(--container);
   margin: 0 auto;
   padding: 120px 0 60px;
 }
 
-.carousel__title {
+.carousel_title {
   max-width: 14ch;
   margin-top: 16px;
   font-size: clamp(32px, 5vw, 64px);
@@ -19,12 +17,11 @@
   letter-spacing: -0.03em;
 }
 
-/* tingginya diatur JS */
-.carousel__pin {
+.carousel_pin {
   position: relative;
 }
 
-.carousel__sticky {
+.carousel_sticky {
   position: sticky;
   top: 0;
   height: 100svh;
@@ -33,7 +30,7 @@
   overflow: hidden;
 }
 
-.carousel__track {
+.carousel_track {
   display: flex;
   gap: 20px;
   width: max-content;

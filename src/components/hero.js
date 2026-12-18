@@ -2,15 +2,14 @@ import './hero.css';
 
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 const lerp = (a, b, t) => a + (b - a) * t;
-const SMOOTHING = 0.12; // makin kecil makin halus
+const SMOOTHING = 0.1;
 
 export function initHero(hero) {
   if (!hero) return;
 
-  const video = hero.querySelector('.hero__video');
+  const video = hero.querySelector('.hero_video');
   setupVideo(hero, video);
 
-  // Hormati pengguna yang mematikan animasi: tampilan statis
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   hero.classList.add('is-animated');
@@ -55,7 +54,7 @@ export function initHero(hero) {
   window.addEventListener('resize', onResize);
 
   onScroll();
-  current = target; // tanpa animasi saat refresh di tengah halaman
+  current = target;
   render();
 }
 
@@ -66,7 +65,7 @@ function setupVideo(hero, video) {
   if (video.readyState >= 2) markReady();
   else video.addEventListener('loadeddata', markReady, { once: true });
 
-  // Hemat resource: pause saat hero tidak terlihat
+  //vid di-pause saat hero tidak terlihat
   new IntersectionObserver(([entry]) => {
     if (entry.isIntersecting) video.play().catch(() => {});
     else video.pause();

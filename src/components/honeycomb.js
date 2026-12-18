@@ -1,99 +1,184 @@
 import './honeycomb.css';
 
-const FLICKER_STEPS = 80; // makin besar, makin cepat kelap-kelipnya saat scroll
-const ZONE = 0.12;        // lebar area kelap-kelip di tepi bagian gelap
+const SHAPE = 'hex';
+const COLUMNS = 25; // jumlah sel per baris (desktop)
+const COLUMNS_MOBILE = 12; // jumlah sel per baris (mobile)
+const ROWS = 7;
+const APPEAR = [0, 0.34, 0.5, 0.7, 0.7]; //peluang sel muncul per baris
+const REVEAL_RATIO = 0.5; // 0-50% scroll: sel muncul, 50-100%: sel jadi gelap
+const RANGE = 0.9; // kecepatan animasi
+const EASE = 0.1; // softness animasi
+
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
+function seededRandom(seed) {
+  let t = seed % 2147483647;
+  if (t <= 0) t += 2147483646;
+  return () => {
+    t = (t * 16807) % 2147483647;
+    return (t - 1) / 2147483646;
+  };
+}
+
+function shuffle(arr, rnd) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
 
 export function initHoneycomb(section) {
   if (!section) return;
 
-  const sticky = section.querySelector('.honeycomb__sticky');
-  const canvas = section.querySelector('.honeycomb__canvas');
+  const canvas = section.querySelector('.honeycomb_canvas');
   const ctx = canvas.getContext('2d');
 
   let cells = [];
+  let activeCount = 0;
   let width = 0;
   let height = 0;
-  let size = 32; // radius hexagon
-  let progress = 0;
+  let size = 32;
+  let colors = {};
+  let current = 0;
+  let target = 0;
+  let raf = 0;
+
+  function readColors() {
+    const s = getComputedStyle(section);
+    const get = (name, fallback) => s.getPropertyValue(name).trim() || fallback;
+    colors = {
+      from: get('--hc-from', '#000'),
+      to: get('--hc-to', '#141414'),
+      accent: get('--hc-accent', '#8a8a8a'),
+    };
+  }
 
   function setup() {
+    readColors();
     const dpr = window.devicePixelRatio || 1;
-    width = sticky.clientWidth;
-    height = sticky.clientHeight;
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
+    const cols = window.innerWidth < 700 ? COLUMNS_MOBILE : COLUMNS;
+    width = section.clientWidth;
+
+    let stepX, stepY, rawHeight;
+    if (SHAPE === 'hex') {
+      size = width / (cols * Math.sqrt(3));
+      stepX = Math.sqrt(3) * size;
+      stepY = size * 1.5;
+      rawHeight = (ROWS - 1) * stepY + size * 0.5; // potong rata di tepi bawah
+    } else {
+      size = width / cols;
+      stepX = stepY = size;
+      rawHeight = ROWS * size;
+    }
+
+    height = Math.ceil(rawHeight);
+    section.style.height = height + 'px';
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    size = width < 700 ? 22 : 32;
-    const stepX = Math.sqrt(3) * size;
-    const stepY = size * 1.5;
-
-    // grid hexagon, baris ganjil digeser setengah
+    const rnd = seededRandom(100);
     cells = [];
-    for (let row = 0; row * stepY < height + size; row++) {
-      const shift = row % 2 ? stepX / 2 : 0;
-      for (let x = shift; x < width + stepX; x += stepX) {
-        const y = row * stepY;
-        cells.push({ x, y, t: y / height, r: Math.random() });
+    for (let row = 0; row < ROWS; row++) {
+      const shift = SHAPE === 'hex' && row % 2 ? stepX / 2 : 0;
+      const appear = APPEAR[Math.min(row, APPEAR.length - 1)];
+      for (let c = -1; c <= cols; c++) {
+        let type = null;
+        if (row === 0) {
+          type = null; // baris atas kosong, tidak ada potongan di tepi atas
+        } else if (row >= ROWS - 2) {
+          type = 1; // dua baris bawah selalu gelap
+        } else if (rnd() < appear) {
+          const p = rnd();
+          type = p < 0.55 ? 1 : p < 0.82 ? 2 : 3;
+        }
+        cells.push({
+          x: c * stepX + shift,
+          y: row * stepY,
+          type,
+          revealRank: -1,
+          blackRank: -1,
+        });
       }
     }
+
+    const active = cells.filter((c) => c.type);
+    shuffle(active, seededRandom(200)).forEach((c, i) => (c.revealRank = i));
+    shuffle(active, seededRandom(300)).forEach((c, i) => (c.blackRank = i));
+    activeCount = active.length;
   }
 
-  function hexPath(x, y, radius) {
-    ctx.moveTo(x + radius * Math.cos(-Math.PI / 6), y + radius * Math.sin(-Math.PI / 6));
-    for (let i = 1; i < 6; i++) {
-      const angle = (Math.PI / 180) * (60 * i - 30);
-      ctx.lineTo(x + radius * Math.cos(angle), y + radius * Math.sin(angle));
+  function path(x, y, r) {
+    if (SHAPE === 'hex') {
+      ctx.moveTo(x + r * Math.cos(-Math.PI / 6), y + r * Math.sin(-Math.PI / 6));
+      for (let i = 1; i < 6; i++) {
+        const a = (Math.PI / 180) * (60 * i - 30);
+        ctx.lineTo(x + r * Math.cos(a), y + r * Math.sin(a));
+      }
+      ctx.closePath();
+    } else {
+      ctx.rect(x, y, size + 1, size + 1);
     }
-    ctx.closePath();
-  }
-
-  // angka acak 0-1 yang selalu sama untuk kombinasi sel + langkah scroll yang sama,
-  // jadi kalau scroll balik ke atas, kelap-kelipnya ikut mundur
-  function noise(i, step) {
-    const s = Math.sin(i * 12.9898 + step * 78.233) * 43758.5453;
-    return s - Math.floor(s);
   }
 
   function draw() {
+    const p = clamp(current);
+    const n = activeCount;
+
+    const pr = clamp(p / REVEAL_RATIO);
+    const pb = clamp((p - REVEAL_RATIO) / (1 - REVEAL_RATIO));
+    const revealCount = p >= 0.997 ? n : Math.floor(pr * n);
+    const blackCount = p <= REVEAL_RATIO ? 0 : pb >= 0.997 ? n : Math.floor(pb * n);
+
     ctx.clearRect(0, 0, width, height);
-    const step = Math.floor(progress * FLICKER_STEPS);
 
-    cells.forEach((cell, i) => {
-      // positif = bagian gelap sudah naik melewati sel ini
-      const diff = cell.t + progress * 2.4 - 1.2 - cell.r;
+    if (pb >= 0.997 && p > REVEAL_RATIO) {
+      ctx.fillStyle = colors.to;
+      ctx.fillRect(0, 0, width, height);
+      return;
+    }
 
-      if (diff > ZONE) {
-        ctx.fillStyle = '#141414'; // sudah gelap
-      } else if (diff > -ZONE) {
-        // area peralihan: sel berkedip antara gelap, abu-abu, dan kosong
-        const n = noise(i, step);
-        if (n < 0.45) ctx.fillStyle = '#141414';
-        else if (n < 0.6) ctx.fillStyle = '#8a8a8a';
-        else return;
-      } else {
-        return; // belum tersentuh
-      }
+    for (const cell of cells) {
+      if (!cell.type || cell.revealRank >= revealCount) continue;
 
+      let color;
+      if (cell.blackRank < blackCount) color = colors.to;
+      else color = cell.type === 1 ? colors.to : cell.type === 2 ? colors.from : colors.accent;
+
+      if (color === colors.from) continue;
+      ctx.fillStyle = color;
       ctx.beginPath();
-      hexPath(cell.x, cell.y, size + 0.5);
+      path(cell.x, cell.y, SHAPE === 'hex' ? size + 0.5 : size);
       ctx.fill();
-    });
+    }
+  }
+
+  function tick() {
+    raf = 0;
+    current += (target - current) * EASE;
+    if (Math.abs(target - current) < 0.0005) current = target;
+    draw();
+    if (current !== target) raf = requestAnimationFrame(tick);
   }
 
   function onScroll() {
-    const distance = section.offsetHeight - window.innerHeight;
-    const top = section.getBoundingClientRect().top;
-    progress = Math.min(Math.max(-top / distance, 0), 1);
-    draw();
+    const rect = section.getBoundingClientRect();
+    const vh = window.innerHeight;
+    target = clamp((vh - rect.top) / (vh * RANGE));
+    if (!raf) raf = requestAnimationFrame(tick);
   }
 
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', () => {
     setup();
     onScroll();
+    draw();
   });
 
   setup();
   onScroll();
+  current = target;
+  draw();
 }
