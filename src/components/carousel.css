@@ -1,0 +1,49 @@
+/* warna sama dengan sel gelap di honeycomb, supaya sambungannya mulus */
+.carousel {
+  background: #141414;
+  /* jangan kasih overflow: hidden di sini, itu bikin sticky mati */
+}
+
+.carousel__head {
+  width: var(--container);
+  margin: 0 auto;
+  padding: 120px 0 60px;
+}
+
+.carousel__title {
+  max-width: 14ch;
+  margin-top: 16px;
+  font-size: clamp(32px, 5vw, 64px);
+  font-weight: 300;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+/* tingginya diatur JS */
+.carousel__pin {
+  position: relative;
+}
+
+.carousel__sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.carousel__track {
+  display: flex;
+  gap: 20px;
+  width: max-content;
+  padding: 0 5vw;
+  will-change: transform;
+}
+
+.card {
+  flex: 0 0 clamp(240px, 22vw, 340px);
+  aspect-ratio: 3 / 4;
+  background: #fff;
+  border-radius: 6px;
+}

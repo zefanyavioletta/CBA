@@ -1,0 +1,41 @@
+:root {
+  --color-bg: #000;
+  --color-text: #fff;
+  --color-muted: rgba(255, 255, 255, 0.6);
+  --color-line: rgba(255, 255, 255, 0.2);
+
+  --font-main: 'Montserrat Variable', sans-serif;
+
+  --container: min(90%, 1280px);
+}
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-main);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+video,
+img {
+  display: block;
+  max-width: 100%;
+}
+
+.label {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}

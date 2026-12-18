@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Company Name</title>
+    <meta name="description" content="Company profile description." />
+  </head>
+  <body>
+    <main>
+      <!-- HERO -->
+      <section class="hero">
+        <div class="hero__sticky">
+          <h1 class="hero__title">
+            <span class="hero__line">Clear Flow</span>
+            <span class="hero__line">Human First</span>
+          </h1>
+
+          <div class="hero__card">
+            <div class="hero__placeholder">Video placeholder</div>
+            <video class="hero__video" muted loop playsinline autoplay preload="auto">
+              <source src="/public/hero.mp4" type="video/mp4" />
+            </video>
+          </div>
+        </div>
+      </section>
+
+      <!-- HONEYCOMB -->
+      <section class="honeycomb">
+        <div class="honeycomb__sticky">
+          <canvas class="honeycomb__canvas"></canvas>
+          <div class="honeycomb__text">
+            <p class="label">Foundation</p>
+            <h2 class="honeycomb__title">Built for real-world workflows</h2>
+            <p class="honeycomb__desc">Teks singkat tentang perusahaan. Ganti dengan copy kamu sendiri.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- CAROUSEL -->
+      <section class="carousel">
+        <div class="carousel__head">
+          <p class="label">Services</p>
+          <h2 class="carousel__title">Everything in one place</h2>
+        </div>
+
+        <div class="carousel__pin">
+          <div class="carousel__sticky">
+            <div class="carousel__track">
+              <div class="card"></div>
+              <div class="card"></div>
+              <div class="card"></div>
+              <div class="card"></div>
+              <div class="card"></div>
+              <div class="card"></div>
+              <div class="card"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
